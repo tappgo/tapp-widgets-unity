@@ -11,8 +11,8 @@ install it without the Live Activities package and your app does not carry that 
 ```json
 {
   "dependencies": {
-    "com.tapp.go": "https://github.com/tappgo/tapp-unity.git#v2.3.1",
-    "com.tapp.go.widgets": "https://github.com/tappgo/tapp-widgets-unity.git#v2.3.1"
+    "com.tapp.go": "https://github.com/tappgo/tapp-unity.git#v2.4.0",
+    "com.tapp.go.widgets": "https://github.com/tappgo/tapp-widgets-unity.git#v2.4.0"
   }
 }
 ```
@@ -48,6 +48,28 @@ home-screen widget per id. *Picture in Picture* is off by default: turning it on
 module into your app and adds no widget — and, with no other product drawing in one, no widget extension at
 all — and the Android build stages no home-screen widget. With the list empty and Picture in Picture off the
 package has nothing to do, and the settings page and both builds say so.
+
+**Continue an earlier widget (Android)** is only for an app moving from the earlier Tapp package, `TappUnityWidget`,
+whose players already placed its Android widget. Android knows a placed widget by its receiver class, and this
+package's has another name. Three things to do:
+
+- **Set `androidContinuedWidgetClass`** to the receiver class your earlier build declared in its
+  `AndroidManifest.xml`: `com.tapp.tapp.widget.glance.UnityGlanceWidgetReceiver` for `TappUnityWidget`.
+- **Remove `TappUnityWidget`** — its `Assets/TappUnityWidget` folder and the Tapp Gradle dependency it added — and
+  move your code from its API to this package's.
+- **Never clear or change the field once a release has shipped with it**: the widgets it kept would be removed.
+
+The widgets players placed then stay on their Home Screen when they update the app. For the first widget id the build
+stages a second provider under that class name, beside the standard one, and that provider configures the SDK itself,
+with exactly what `Tapp.Configure()` sends: the kept widgets show this package's widget without the player opening
+the game. The widget picker offers the widget once, on every Android version; `TappWidgets.RequestPin` places the
+standard one, and `TappWidgets.PlacedCount` for the first widget id counts the widgets on both. Below Android 9 the
+second provider is off unless the earlier build enabled its own receiver at runtime; `TappUnityWidget` offered its
+widget from Android 12 only, so every widget placed with it is kept. The build names what to fix and refuses a value
+that is not a fully qualified Java class name, one in Tapp's own packages (`com.tappgo.sdk.`, `com.tappgo.unity.`),
+the field set with no widget id, or an export that still carries the earlier package.
+
+Every other app leaves the field empty, which changes nothing in its build.
 
 ## Use
 

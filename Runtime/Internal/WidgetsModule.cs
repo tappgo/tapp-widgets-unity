@@ -94,6 +94,17 @@ namespace TappGo.Widgets.Internal
                 }
             }
 
+            // Android only: the class becomes a Java file and a manifest receiver, and one that cannot be is better
+            // refused here, by name, than left to javac or Gradle.
+            if (platform == TappPlatform.Android)
+            {
+                var continued = AndroidWidgetNaming.ContinuedProblem(own.androidContinuedWidgetClass, widgets);
+                if (continued != null)
+                {
+                    return continued;
+                }
+            }
+
             // Judged only when a widget is staged: the period is written into the widget's description and
             // nowhere else, so with no widget it is a number nothing reads.
             if (widgets > 0 &&
