@@ -105,6 +105,42 @@ namespace TappGo
                  "under 30 minutes up to 30 minutes, so that is both the default and the floor.")]
         public int androidWidgetUpdatePeriodMillis = 1800000;
 
+        /// <summary>
+        /// The receiver class an earlier build declared the first widget id's Android widget under, when this app
+        /// continues a widget that build already shipped. Empty — the default — stages the SDK's provider alone.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Android knows a placed widget by its receiver class. An app moving here from the earlier Tapp Unity
+        /// package (<c>TappUnityWidget</c>) keeps every widget its players placed by setting this to
+        /// <c>com.tapp.tapp.widget.glance.UnityGlanceWidgetReceiver</c>. The build then stages a second provider
+        /// under that name for the first widget id, hidden from the widget picker, beside the standard one the
+        /// picker offers and <see cref="TappWidgets.RequestPin"/> names; <see cref="TappWidgets.PlacedCount"/>
+        /// counts both. Below Android 9 (API 28), where the picker cannot hide a provider, that receiver is not
+        /// enabled, unless the app set its state itself: the earlier package offered its widget from Android 12 only.
+        /// </para>
+        /// <para>
+        /// So that a kept widget draws after the update without the player opening the game, that provider
+        /// configures the SDK with this build's widget ids when it first receives a broadcast in a process — what
+        /// <see cref="Tapp.Configure"/> sends on Android. Nothing else does that before the game calls it.
+        /// </para>
+        /// <para>
+        /// Once a release has shipped with it set, it is never cleared or changed: the widgets it kept go with it.
+        /// Any app already on this package without it must leave it empty. iOS has its own fields,
+        /// <see cref="iosSmallWidgetKind"/>.
+        /// </para>
+        /// </remarks>
+        [Header("Continue an earlier widget (Android)")]
+        [Tooltip("ONLY for an app moving to this package from the earlier Tapp Unity package (TappUnityWidget), " +
+                 "whose players already placed its Android widget.\n\n" +
+                 "Set this to the receiver class the earlier build declared in its AndroidManifest.xml — for " +
+                 "TappUnityWidget, com.tapp.tapp.widget.glance.UnityGlanceWidgetReceiver — and remove the earlier " +
+                 "package. The widgets already on a Home Screen then stay, and show this SDK's widget without the " +
+                 "player opening the game.\n\n" +
+                 "Applies to the first widget id. Never clear or change it after a release shipped with it: the " +
+                 "widgets it kept would be removed. Leave it empty in any other app.")]
+        public string androidContinuedWidgetClass = "";
+
         /// <summary>The single settings asset, or <c>null</c> if none exists.</summary>
         public static TappWidgetsSettings Load()
         {

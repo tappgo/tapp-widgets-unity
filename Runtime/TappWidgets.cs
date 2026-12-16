@@ -313,6 +313,11 @@ namespace TappGo
         /// <summary>
         /// How many copies of a widget the player has placed. Android only; always <c>0</c> on iOS.
         /// </summary>
+        /// <remarks>
+        /// With <see cref="TappWidgetsSettings.androidContinuedWidgetClass"/> set, the first widget id is served by
+        /// two providers, and the count is both of theirs: the widgets players placed with the earlier build, and
+        /// those placed since.
+        /// </remarks>
         /// <param name="widgetId">Which of the widgets in Project Settings → Tapp to count.</param>
         public static TappResult<int> PlacedCount(string widgetId)
         {
@@ -321,7 +326,23 @@ namespace TappGo
                 return TappEnvelope.Rejected<int>(TappErrorCode.InvalidRequest, "widgetId is required.");
             }
 
-            var json = new JsonBuilder().Add("provider", AndroidWidgetNaming.QualifiedName(widgetId)).Build();
+            var placed = CountPlaced(AndroidWidgetNaming.QualifiedName(widgetId));
+            var own = WidgetsModule.Own();
+            var continued = own == null
+                ? null
+                : AndroidWidgetNaming.ContinuedProvider(own.ConfiguredWidgetIds(), own.androidContinuedWidgetClass, widgetId);
+            if (continued == null || !placed.Ok)
+            {
+                return placed;
+            }
+
+            var kept = CountPlaced(continued);
+            return kept.Ok ? TappEnvelope.Success(placed.Value + kept.Value) : kept;
+        }
+
+        private static TappResult<int> CountPlaced(string provider)
+        {
+            var json = new JsonBuilder().Add("provider", provider).Build();
             return WidgetReply.ParseCount(WidgetsBridge.PlacedCount(json));
         }
     }

@@ -3,6 +3,41 @@
 All notable changes to `com.tapp.go.widgets`. Follows [Semantic Versioning](https://semver.org). Every Tapp package is
 released at one version, and needs Tapp Core (`com.tapp.go`) at that same version.
 
+## [2.4.0] — 2026-12-16
+
+Resolves iOS `tapp-ios` v2.7.0, Android `com.tappgo` 2.5.1, contract revision 16.
+
+### Added
+
+- **`androidContinuedWidgetClass`** (Project Settings → Tapp → Widgets → *Continue an earlier widget (Android)*) — an
+  optional setting that keeps the Android home-screen widgets players placed with the earlier Tapp package,
+  `TappUnityWidget`, and shows this package's widget in them with nothing for the player to do.
+- **A component can turn and scale about a point of its own, set in the back office.**
+- **The server can turn a component the back office marked editable.**
+
+### Improved
+
+- **Android: a widget tap that opens your game also moves its campaign to the next screen whenever the campaign's
+  design says so.**
+- **Android: when your game opens, a widget promptly draws its campaign as it now stands, with the latest content and
+  artwork.**
+- **A widget draws as its campaign was designed in a right-to-left locale.**
+- **Android: a wheel prize republished at a new angle or position draws in its new place.**
+- **iOS: a widget responds to a tap right away.**
+- **iOS: after `Tapp.Logout` or a change of user id, the previous player's widget content stays cleared.**
+
+### What to change
+
+An app moving from `TappUnityWidget` whose players placed its Android widget:
+
+- Set `androidContinuedWidgetClass` to the receiver class your earlier build declared in its `AndroidManifest.xml`:
+  `com.tapp.tapp.widget.glance.UnityGlanceWidgetReceiver` for `TappUnityWidget`. It applies to your first widget id.
+- Remove `TappUnityWidget` — its `Assets/TappUnityWidget` folder and the Tapp Gradle dependency it added — and move
+  your code from its API to this package's.
+- Never clear or change the field once a release has shipped with it: the widgets it kept would be removed.
+
+Every other app leaves `androidContinuedWidgetClass` empty, and an empty field builds exactly what it did before.
+
 ## [2.3.1] — 2026-11-17
 
 Resolves iOS `tappgo/tapp-ios` **2.5.1** and Android `com.tappgo` **2.3.1**, as pinned by Tapp Core. No C# API,

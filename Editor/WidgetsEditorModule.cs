@@ -225,15 +225,37 @@ namespace TappGo.Widgets.Editor
 
         public override TappAndroidContribution Android(TappGoSettings settings)
         {
-            var contribution = new TappAndroidContribution { PostGenerate = StageAndroidWidgets };
+            var contribution = new TappAndroidContribution { PostGenerate = path => StageAndroidWidgets(path, settings) };
             contribution.Artifacts.Add(AndroidArtifact);
             return contribution;
         }
 
         /// <summary>
+        /// What the continued provider (<see cref="TappWidgetsSettings.androidContinuedWidgetClass"/>) configures the
+        /// SDK with: what <c>Tapp.Configure()</c> sends on Android, built the way core builds it there — every
+        /// registered module's contribution for Android, and nothing of core's own.
+        /// </summary>
+        /// <remarks>
+        /// The provider configures before the game runs, and the game's own <c>Tapp.Configure()</c> follows in the
+        /// same process. The native SDK refuses a second <c>configure</c> that names other widget ids, and takes one
+        /// that names the same ids as the configuration already in place — so the game's call changes nothing, and
+        /// fails nothing, only while the two agree: same ids, same order.
+        /// </remarks>
+        internal static string ContinuedConfiguration(TappGoSettings settings)
+        {
+            var json = new JsonBuilder();
+            foreach (var module in TappModules.All)
+            {
+                module.ContributeConfiguration(json, settings, TappPlatform.Android);
+            }
+
+            return json.Build();
+        }
+
+        /// <summary>
         /// Creates one home-screen widget per configured campaign in the generated Gradle project.
         /// </summary>
-        private static void StageAndroidWidgets(string path)
+        private static void StageAndroidWidgets(string path, TappGoSettings settings)
         {
             var own = WidgetsModule.Own();
             if (own == null)
@@ -253,9 +275,14 @@ namespace TappGo.Widgets.Editor
                 ["__TAPP_UPDATE_PERIOD_MILLIS__"] = own.androidWidgetUpdatePeriodMillis.ToString(CultureInfo.InvariantCulture),
             };
 
+            var ids = own.ConfiguredWidgetIds();
+            var continued = ids.Length == 0
+                ? null
+                : AndroidWidgetNaming.ContinuedProvider(ids, own.androidContinuedWidgetClass, ids[0]);
             var staged = AndroidWidgetStaging.StageWidgets(
                 TappEditorModules.PackageFolder(typeof(WidgetsEditorModule).Assembly, AndroidTemplatePath),
-                path, widgets, shared);
+                path, widgets, shared, own.androidContinuedWidgetClass,
+                continued == null ? null : ContinuedConfiguration(settings));
 
             var manifest = Path.Combine(path, "src", "main", "AndroidManifest.xml");
             if (!File.Exists(manifest))
@@ -275,7 +302,8 @@ namespace TappGo.Widgets.Editor
                 ? "[Tapp] No widget ids are configured, so no home-screen widget was staged into " +
                   $"{Path.GetFileName(path)}."
                 : $"[Tapp] Staged {widgets.Count} widget(s) into {Path.GetFileName(path)}: " +
-                  string.Join(", ", widgets.Select(widget => widget.ClassName)) + ".");
+                  string.Join(", ", widgets.Select(widget => widget.ClassName)) +
+                  (continued == null ? "." : $", and {continued} continuing the earlier widget for the first."));
         }
     }
 }
