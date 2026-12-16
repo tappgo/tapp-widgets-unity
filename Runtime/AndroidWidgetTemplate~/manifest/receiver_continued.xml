@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  GENERATED — the second <receiver> the Tapp build hook merges into unityLibrary's AndroidManifest.xml for the
+  first widget id, only when Project Settings → Tapp → Continue an earlier widget (Android) names a class.
+  Re-staged on every build; edits in the Gradle project are lost.
+
+  The class is the one an earlier build declared, so the widgets players placed with it stay. It serves the
+  same campaign as the standard receiver, and its own provider description hides it from the widget picker —
+  from API 28, which is why `android:enabled` is off below it (res/values*/tapp_widget_continued.xml).
+  MY_PACKAGE_REPLACED: see TappContinuedWidgetProvider.java.
+  No `android:process`: the SDK keeps its state in one process. The marker meta-data marks the receiver as the
+  hook's, which is how a later build finds and replaces it.
+
+  Tokens substituted at stage time:
+    __TAPP_CONTINUED_PACKAGE__, __TAPP_CONTINUED_NAME__   the class the earlier build declared
+    __TAPP_CONTINUED_MARKER__   AndroidWidgetNaming.ContinuedMarker
+    __TAPP_WIDGET_ID__         the campaign it serves: the first widget id
+-->
+<receiver xmlns:android="http://schemas.android.com/apk/res/android"
+    android:name="__TAPP_CONTINUED_PACKAGE__.__TAPP_CONTINUED_NAME__"
+    android:label="@string/tapp_widget_label"
+    android:enabled="@bool/tapp_continued_widget_enabled"
+    android:exported="false">
+    <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+    </intent-filter>
+    <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/tapp_widget_info_continued" />
+    <meta-data
+        android:name="com.tappgo.sdk.WIDGET_ID"
+        android:value="__TAPP_WIDGET_ID__" />
+    <meta-data
+        android:name="__TAPP_CONTINUED_MARKER__"
+        android:value="true" />
+</receiver>

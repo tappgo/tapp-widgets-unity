@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  GENERATED — staged by the Tapp build hook only when Project Settings → Tapp → Continue an earlier widget
+  (Android) names a class, and removed when it does not. Edits in the Gradle project are lost.
+
+  Whether the continued widget's receiver is enabled. Off below API 28: its provider description hides it from
+  the widget picker with `hide_from_picker`, which Android reads from API 28 only, so below that the picker
+  would offer the widget twice. `values-v28/` turns it on. A state the app set itself through PackageManager —
+  as the earlier Tapp package did for this receiver — wins over this value on every version.
+-->
+<resources>
+    <bool name="tapp_continued_widget_enabled">false</bool>
+</resources>
