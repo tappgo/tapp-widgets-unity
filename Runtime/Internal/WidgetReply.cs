@@ -18,7 +18,7 @@ namespace TappGo.Widgets.Internal
                 : TappEnvelope.Flag(envelope.ok, envelope.value != null && envelope.value.changed, envelope.code, envelope.message);
         }
 
-        /// <summary><c>{"value":{"applied":true}}</c> — set-text and set-countdown.</summary>
+        /// <summary><c>{"value":{"applied":true}}</c> — set-text, set-countdown and show-layer.</summary>
         internal static TappResult<bool> ParseApplied(string json)
         {
             var envelope = TappEnvelope.Decode<AppliedEnvelope>(json);

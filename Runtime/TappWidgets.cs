@@ -148,6 +148,48 @@ namespace TappGo
         }
 
         /// <summary>
+        /// Shows one layer of a Layer Switcher on one screen of a widget, in place of the layer it showed.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// For what the widget cannot see: the player acted in your game, and the widget should show it. A Layer
+        /// Switcher is designed in the back office with a layer ID for each layer; name the layer and the SDK finds
+        /// the Layer Switcher. The layer shown survives an app restart and a new publish of the screen; a publish that
+        /// removes or renames it shows the Layer Switcher's opening layer instead.
+        /// </para>
+        /// <para>
+        /// A countdown in the layer this shows counts its whole duration from the call, and one in the layer it
+        /// hides stops and never fires. <b>Showing the layer already shown restarts nothing</b> and is <c>true</c>;
+        /// to restart a countdown, call <see cref="SetCountdownDuration"/>.
+        /// </para>
+        /// </remarks>
+        /// <param name="widgetId">The widget, as configured in Project Settings → Tapp.</param>
+        /// <param name="entryId">The screen holding the Layer Switcher. Case is ignored.</param>
+        /// <param name="layerId">The layer ID to show, exactly as in the back office. <b>Case matters.</b></param>
+        /// <returns>
+        /// <c>true</c> if the layer is shown; <c>false</c> if the back office did not open the Layer Switcher to the
+        /// app, nothing has been fetched yet, the screen cannot be read, the device is below the OS version widgets
+        /// need, or, on Android, the player was built without a widget provider for this widget; it is a success. A
+        /// layer ID the screen does not hold is
+        /// <see cref="TappErrorCode.InvalidConfiguration"/>, and an empty argument is
+        /// <see cref="TappErrorCode.InvalidRequest"/>.
+        /// </returns>
+        public static TappResult<bool> ShowLayer(string widgetId, string entryId, string layerId)
+        {
+            if (string.IsNullOrEmpty(widgetId) || string.IsNullOrEmpty(entryId) || string.IsNullOrEmpty(layerId))
+            {
+                return TappEnvelope.Rejected<bool>(TappErrorCode.InvalidRequest, "widgetId, entryId and layerId are all required.");
+            }
+
+            var json = new JsonBuilder()
+                .Add("widgetID", widgetId)
+                .Add("entryID", entryId)
+                .Add("layerID", layerId)
+                .Build();
+            return WidgetReply.ParseApplied(WidgetsBridge.ShowLayer(json));
+        }
+
+        /// <summary>
         /// Stores the key/value map a widget sends the Tapp server when it asks for remote edits.
         /// </summary>
         /// <remarks>

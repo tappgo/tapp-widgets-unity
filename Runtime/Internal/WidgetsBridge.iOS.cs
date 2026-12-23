@@ -45,6 +45,11 @@ namespace TappGo.Widgets.Internal
             return TappNative.Take(TappGo_SetWidgetCountdownDuration(TappNative.Encode(json)));
         }
 
+        internal static string ShowLayer(string json)
+        {
+            return TappNative.Take(TappGo_ShowWidgetLayer(TappNative.Encode(json)));
+        }
+
         internal static string SetRemoteUpdateParameters(string json)
         {
             return TappNative.Take(TappGo_SetWidgetRemoteUpdateParameters(TappNative.Encode(json)));
@@ -108,6 +113,9 @@ namespace TappGo.Widgets.Internal
 
         [DllImport("__Internal")]
         private static extern IntPtr TappGo_SetWidgetCountdownDuration(byte[] json);
+
+        [DllImport("__Internal")]
+        private static extern IntPtr TappGo_ShowWidgetLayer(byte[] json);
 
         [DllImport("__Internal")]
         private static extern IntPtr TappGo_SetWidgetRemoteUpdateParameters(byte[] json);

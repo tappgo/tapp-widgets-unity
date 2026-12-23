@@ -11,8 +11,8 @@ install it without the Live Activities package and your app does not carry that 
 ```json
 {
   "dependencies": {
-    "com.tapp.go": "https://github.com/tappgo/tapp-unity.git#v2.4.0",
-    "com.tapp.go.widgets": "https://github.com/tappgo/tapp-widgets-unity.git#v2.4.0"
+    "com.tapp.go": "https://github.com/tappgo/tapp-unity.git#v2.5.0",
+    "com.tapp.go.widgets": "https://github.com/tappgo/tapp-widgets-unity.git#v2.5.0"
   }
 }
 ```
@@ -78,6 +78,7 @@ using System.Collections.Generic;
 using TappGo;
 
 TappWidgets.ShowNextEntry();                                   // every widget turns to its next screen
+TappWidgets.ShowLayer(widgetId, "screen_1", "cooldown");       // one layer of a Layer Switcher, see below
 TappWidgets.SetText(widgetId, "screen_1", "title", "3 spins left!");
 TappWidgets.SetCountdownDuration(widgetId, "screen_1", "Countdown", 90);
 TappWidgets.SetRemoteUpdateParameters(widgetId,                 // what the widget sends when it asks the server
@@ -89,6 +90,13 @@ var link = TappWidgets.PendingLink().Value;
 if (link != null)
     TappWidgets.ValidateToken(TokenIn(link), widgetId, result => { if (result.Value.IsValid) Grant(result.Value.Prize); });
 ```
+
+**A Layer Switcher** is a component that holds several layers and shows one at a time. Call `ShowLayer` when something in
+your game changes which one is right, such as skipping a wait. The casing of the layer ID matters. A countdown in the
+layer you show starts from its full duration; one in the layer you hide stops. The change survives app restarts, and new
+versions of the screen that still have that layer.
+
+A duration set with `SetCountdownDuration` stays for the countdown's next runs, until that screen is published again.
 
 **A widget published in several languages follows `Tapp.SetLanguage`** (core; `null` follows the device again) and
 redraws once the content in the new language is cached; `SetText` and `SetCountdownDuration` edits are per language,

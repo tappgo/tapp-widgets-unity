@@ -61,6 +61,12 @@ namespace TappGo.Widgets.Internal
             return TappNative.Call(BridgeClass, "setWidgetCountdownDuration", json);
         }
 
+        /// <summary>Contract revision 17, on <c>TappWidgetsBridge</c> from <c>tapp-widgets</c> 2.6.0.</summary>
+        internal static string ShowLayer(string json)
+        {
+            return TappNative.Call(BridgeClass, "showWidgetLayer", json);
+        }
+
         /// <summary>Contract revision 16, on <c>TappWidgetsBridge</c> from <c>tapp-widgets</c> 2.3.0.</summary>
         internal static string SetRemoteUpdateParameters(string json)
         {

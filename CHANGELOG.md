@@ -3,6 +3,22 @@
 All notable changes to `com.tapp.go.widgets`. Follows [Semantic Versioning](https://semver.org). Every Tapp package is
 released at one version, and needs Tapp Core (`com.tapp.go`) at that same version.
 
+## [2.5.0] — 2026-12-23
+
+Resolves iOS `tapp-ios` v2.8.0, Android `com.tappgo` 2.6.0, contract revision 17.
+
+### Added
+
+- **`TappWidgets.ShowLayer(widgetId, entryId, layerId)` shows one layer of a widget's Layer Switcher.**
+
+### Changed
+
+- **Android: a running countdown that its screen hides stops, and starts over when shown again.**
+
+### Improved
+
+- **iOS: several countdowns on one widget screen each end on time.**
+
 ## [2.4.0] — 2026-12-16
 
 Resolves iOS `tapp-ios` v2.7.0, Android `com.tappgo` 2.5.1, contract revision 16.
