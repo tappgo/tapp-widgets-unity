@@ -52,6 +52,12 @@ public func TappGo_SetWidgetCountdownDuration(_ json: UnsafePointer<CChar>?) -> 
     tappGoHandOff(TappBridge.setWidgetCountdownDuration(json: tappGoPayload(json)))
 }
 
+/// Contract revision 17 — `TappBridge.showWidgetLayer(json:)`, from iOS `v2.8.0`.
+@_cdecl("TappGo_ShowWidgetLayer")
+public func TappGo_ShowWidgetLayer(_ json: UnsafePointer<CChar>?) -> UnsafeMutablePointer<CChar>? {
+    tappGoHandOff(TappBridge.showWidgetLayer(json: tappGoPayload(json)))
+}
+
 /// Contract revision 16 — `TappBridge.setWidgetRemoteUpdateParameters(json:)`, from iOS `v2.4.0`.
 @_cdecl("TappGo_SetWidgetRemoteUpdateParameters")
 public func TappGo_SetWidgetRemoteUpdateParameters(_ json: UnsafePointer<CChar>?) -> UnsafeMutablePointer<CChar>? {

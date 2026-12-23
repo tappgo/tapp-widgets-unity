@@ -50,6 +50,12 @@ namespace TappGo.Widgets.Internal
             return "{\"ok\":true,\"value\":{\"applied\":false}}";
         }
 
+        internal static string ShowLayer(string json)
+        {
+            TappNative.Log("ShowWidgetLayer", json);
+            return "{\"ok\":true,\"value\":{\"applied\":false}}";
+        }
+
         internal static string SetRemoteUpdateParameters(string json)
         {
             TappNative.Log("SetWidgetRemoteUpdateParameters", json);
